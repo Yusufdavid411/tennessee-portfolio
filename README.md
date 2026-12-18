@@ -13,7 +13,7 @@ Import `Yusufdavid411/tennessee-portfolio` into Vercel, with `main` as the produ
 ## Update the portfolio
 
 - Edit role entries in `src/samples.js` and public contacts or services in `src/App.jsx`.
-- Use short, sanitized screenshot excerpts in `public/assets/evidence`. Exclude unrelated members, private group identifiers, links and phone numbers. Report labels and historical member counts as they appear, not as independent proof of ongoing employment, growth or token performance.
+- Put authorized full Telegram screenshots in `public/assets/evidence-full`, matching their sample IDs. Retain the visible group and membership context, strip embedded file metadata, and exclude unrelated contact screenshots or personal phone numbers. Report labels and historical member counts as they appear, not as independent proof of ongoing employment, growth or token performance.
 - Repository development and public Vercel deployment are separate from the private GitHub project board.
 
 The gallery approach was informed by the supplied [Johnn Onchain portfolio](https://john-onchain-community-portfolio.lovable.app/). This React implementation has its own layout and styling.

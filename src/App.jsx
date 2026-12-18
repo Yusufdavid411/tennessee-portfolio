@@ -11,8 +11,8 @@ const box={border:'1px solid '+C.line,borderRadius:12};
 const profiles=[{name:'Telegram',href:'https://t.me/genius_iOO',asset:'telegram',handle:'@genius_iOO',width:600,height:234},{name:'X',href:'https://x.com/Genius__100',asset:'x',handle:'@Genius__100',width:655,height:215}];
 const services=[['Moderation','Keep Telegram discussions on topic, address spam, and flag problems to the core team.'],['Community operations','Welcome new members, answer recurring questions, and keep updates easy to find.'],['Launch support','Help coordinate announcements and engagement, and field incoming questions on launch day.']];
 export default function App(){
- const [filter,setFilter]=useState('all'), [selected,setSelected]=useState(null);
- const dialog=useRef(null), previous=useRef(null);
+ const [filter,setFilter]=useState('all'), [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false);
+ const dialog=useRef(null), previous=useRef(null), evidenceScroll=useRef(null);
  const visible=filterSamples(filter);
  useEffect(()=>{
   if(!window.IntersectionObserver||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -20,7 +20,7 @@ export default function App(){
   document.querySelectorAll('[data-reveal]').forEach(node=>observer.observe(node));
   return ()=>observer.disconnect();
  },[]);
- useEffect(()=>{if(selected&&!dialog.current.open)dialog.current.showModal();},[selected]);
+ useEffect(()=>{if(selected&&!dialog.current.open){dialog.current.showModal();evidenceScroll.current?.scrollTo(0,0);}},[selected]);
  return <><a href="#main" style={{...mono,position:'absolute',top:0,left:8,fontSize:9}}>Skip to content</a><header style={{borderBottom:'1px solid '+C.line}}>
  <nav aria-label="Main navigation" style={{...wrap,display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,minHeight:72,flexWrap:'wrap',paddingBlock:12}}>
  <a href="#top" style={{...mono,color:C.ink,textDecoration:'none',fontWeight:850}}><span style={{color:C.blue,fontSize:18,marginRight:9}}>TN.</span>Tennessee</a>
@@ -40,7 +40,7 @@ export default function App(){
  <section id="work" style={{...wrap,paddingBlock:'65px 75px',borderTop:'1px solid '+C.line}}>
  <div data-reveal style={{display:'flex',alignItems:'end',justifyContent:'space-between',gap:22,flexWrap:'wrap',marginBottom:23}}>
  <div><p style={mono}>01 / Community work</p><h2 style={heading}>Proof of work</h2></div>
- <p style={{...para,maxWidth:360,margin:0}}>Open a sample to see the role shown in Telegram. Member counts are historical snapshots, not growth claims.</p>
+ <p style={{...para,maxWidth:360,margin:0}}>Open a sample to see the full group screenshot and the role shown in Telegram. Member counts are historical snapshots, not growth claims.</p>
  </div>
  <div role="group" aria-label="Filter by role" style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:18}}>
  {Object.entries(types).map(([id,name])=><button key={id} type="button" onClick={()=>setFilter(id)} aria-pressed={id===filter} style={id===filter?action:btn}>{name}</button>)}
@@ -53,10 +53,10 @@ export default function App(){
  <span style={{...mono,fontSize:10}}>{types[kind]}</span></div>
  <h3 style={{fontSize:18,letterSpacing:'-.03em',margin:'13px 0 3px'}}>{name}</h3>
  <p style={{...para,fontSize:13,margin:'0 0 10px'}}>{role} · {new Intl.NumberFormat('en').format(members)} members</p>
- <a href={'./assets/evidence/'+id+'.webp'} aria-label={'View evidence for '+name} style={{color:C.blue,marginTop:'auto',fontSize:14,fontWeight:700,width:'fit-content',paddingBlock:5}} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();previous.current=e.currentTarget;setSelected({id,name,role,members});}}>View evidence ↗</a>
+ <a href={'./assets/evidence-full/'+id+'.webp'} aria-label={'View evidence for '+name} style={{color:C.blue,marginTop:'auto',fontSize:14,fontWeight:700,width:'fit-content',paddingBlock:5}} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();previous.current=e.currentTarget;setSelected({id,name,role,members});}}>View evidence ↗</a>
  </article>)}
  </div>
- <p style={{...para,fontSize:13}}>Each example is sourced from a cropped screenshot. The role labels don’t imply current access or project endorsement.</p>
+ <p style={{...para,fontSize:13}}>Each sample shows the full Telegram screen as captured. The role labels don’t imply current access or project endorsement.</p>
  <aside data-reveal aria-labelledby="profiles" style={{borderTop:'1px solid '+C.line,marginTop:30,paddingTop:16}}>
  <h3 id="profiles">Public profiles</h3>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,225px),1fr))',gap:11,maxWidth:720}}>
@@ -72,7 +72,18 @@ export default function App(){
  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{profiles.map((p,i)=><a key={p.name} href={p.href} style={i===0?action:btn}>{i===0?'Message on Telegram':'Find me on X'} ↗</a>)}</div>
  </section></main>
  <footer style={{...wrap,borderTop:'1px solid '+C.line,display:'flex',justifyContent:'space-between',gap:10,paddingBlock:22}}><span style={mono}>Tennessee / Portfolio</span><a href="#top" style={{color:C.blue,fontSize:14}}>Back to top ↑</a></footer>
- <dialog ref={dialog} aria-labelledby="evidence-title" onClose={()=>{setSelected(null);previous.current?.focus()}} style={{...box,width:'min(540px,100% - 30px)',padding:20,color:C.ink}}>
- {selected&&<><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}><p style={mono}>Telegram evidence</p><form method="dialog"><button style={btn} aria-label="Close evidence">Close ×</button></form></div><h2 id="evidence-title">{selected.name}</h2><p style={para}>{selected.role} · {new Intl.NumberFormat('en').format(selected.members)} members</p><img src={'./assets/evidence/'+selected.id+'.webp'} alt={'Cropped Telegram example for '+selected.name} style={{width:'100%',height:'auto',borderRadius:7}}/></>}
+ <dialog ref={dialog} aria-labelledby="evidence-title" onClose={()=>{setSelected(null);setZoomed(false);previous.current?.focus()}} style={{...box,width:'min(820px, calc(100% - 24px))',maxHeight:'calc(100dvh - 24px)',padding:'clamp(8px, 2.5vw, 20px)',overflow:'hidden',color:C.ink}}>
+ {selected&&<div style={{display:'flex',flexDirection:'column',gap:8,maxHeight:'calc(100dvh - 70px)'}}>
+ <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',gap:10}}>
+ <div><h2 id="evidence-title" style={{fontSize:'clamp(18px, 4vw, 24px)',lineHeight:1.15,margin:'2px 0 5px'}}>{selected.name}</h2>
+ <p style={{...para,fontSize:13,margin:0}}>{selected.role} · {new Intl.NumberFormat('en').format(selected.members)} members</p></div>
+ <form method="dialog" style={{margin:0,flexShrink:0}}><button style={btn} aria-label="Close evidence">Close ×</button></form></div>
+ <div aria-label="Evidence image options" role="group" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+ <button type="button" style={btn} aria-controls="evidence-scroll" aria-pressed={zoomed} onClick={()=>{setZoomed(x=>!x);evidenceScroll.current?.scrollTo(0,0);}}>{zoomed?'Fit screenshot':'Zoom in'}</button>
+ <a href={'./assets/evidence-full/'+selected.id+'.webp'} target="_blank" rel="noopener noreferrer" style={btn}>Open full size ↗</a>
+ </div>
+ <div ref={evidenceScroll} id="evidence-scroll" role="region" aria-label="Full Telegram evidence screenshot" tabIndex={zoomed?0:undefined} style={{flex:'1 1 auto',minHeight:0,overflow:'auto',background:'#eef3ff',borderRadius:7,overscrollBehavior:'contain'}}>
+ <img src={'./assets/evidence-full/'+selected.id+'.webp'} alt={'Full Telegram group screenshot for '+selected.name+', showing the visible membership list and Tennessee’s role'} style={zoomed?{width:'max(100%, 700px)',height:'auto',maxWidth:'none',display:'block'}:{width:'100%',height:'auto',maxHeight:'min(69dvh, 780px)',objectFit:'contain',display:'block'}}/>
+ </div></div>}
  </dialog></>;
 }
