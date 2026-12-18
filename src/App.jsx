@@ -55,7 +55,7 @@ function PortfolioHero(){
  <figcaption style={{padding:'12px 15px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><strong style={{fontSize:15,letterSpacing:'-.03em'}}>Tennessee</strong><span style={{...mono,fontSize:10}}>Telegram community work</span></figcaption>
  </figure></div>
  <div aria-label="Portfolio at a glance" style={{display:'flex',justifyContent:'space-between',gap:'8px 20px',flexWrap:'wrap',borderTop:'1px solid '+C.line,marginTop:'clamp(29px,5vw,56px)',paddingTop:13}}>
- <span style={{...mono,fontSize:11}}>Selected projects</span>
+ <span style={{...mono,fontSize:11}}>40+ projects supported</span>
  <span style={{...mono,fontSize:11,color:C.muted}}>Moderation · Community operations · Launch support</span>
  </div></section>;
 }
