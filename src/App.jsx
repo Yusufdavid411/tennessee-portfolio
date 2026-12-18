@@ -117,10 +117,19 @@ export default function App(){
  </article>)}
  </div>
  <p style={{...para,fontSize:13}}>Each sample shows the full Telegram screen as captured. The role labels don’t imply current access or project endorsement. Project links are transcribed from the screenshots.</p>
- <aside data-reveal aria-labelledby="profiles" style={{borderTop:'1px solid '+C.line,marginTop:30,paddingTop:16}}>
- <h3 id="profiles">Public profiles</h3>
- <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,225px),1fr))',gap:11,maxWidth:720}}>
- {profiles.map(({name,asset,href,handle,width,height})=><a href={href} key={name} style={{...box,padding:8,color:C.blue,fontWeight:700,display:'block',textDecoration:'none'}}><img src={'./assets/profile-'+asset+'.webp'} width={width} height={height} loading="lazy" alt={name+' profile excerpt for '+handle} style={{width:'100%',height:'auto',display:'block',borderRadius:6}}/><span style={{display:'flex',alignItems:'center',gap:9,padding:8}}><SocialGlyph label={name}/><span>{name} · {handle}</span><span aria-hidden="true">↗</span></span></a>)}</div></aside>
+ <aside data-reveal id="public-profiles" aria-labelledby="profiles" style={{scrollMarginTop:72,borderTop:'1px solid '+C.line,marginTop:30,paddingTop:16}}>
+ <h3 id="profiles" style={{margin:'0 0 5px'}}>Public profiles</h3>
+ <p style={{...para,margin:'0 0 12px',fontSize:14}}>Open Tennessee’s profile directly on Telegram or X.</p>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,250px),1fr))',gap:12,maxWidth:800}}>
+ {profiles.map(({name,asset,href,handle,width,height})=><a href={href} key={name} rel="noopener noreferrer" target="_blank" aria-label={'Open Tennessee’s '+name+' profile, '+handle} style={{...box,padding:11,color:C.ink,display:'flex',flexDirection:'column',gap:10,textDecoration:'none',minWidth:0,background:'#fcfdff'}}>
+ <div style={{display:'flex',alignItems:'center',gap:9,minWidth:0}}>
+ <img src={'./assets/profile-avatar-'+asset+'.webp'} alt="" width="54" height="54" loading="lazy" decoding="async" style={{display:'block',borderRadius:'50%',objectFit:'cover',flexShrink:0,background:C.tint}}/>
+ <div style={{minWidth:0,flex:1}}><strong style={{display:'block',lineHeight:1.3}}>Tennessee</strong><span style={{...para,fontSize:13,overflowWrap:'anywhere'}}>{handle}</span></div>
+ <span style={{background:C.tint,borderRadius:8,padding:8}}><SocialGlyph label={name}/></span>
+ </div>
+ <img src={'./assets/profile-'+asset+'.webp'} width={width} height={height} loading="lazy" decoding="async" alt={name==='X'?'Public X bio: Degen, community manager and management service.':'Public Telegram bio: Degen, available for moderation services.'} style={{width:'100%',height:'auto',display:'block',borderRadius:7}}/>
+ <span style={{display:'block',padding:'2px 0',marginTop:'auto',fontSize:14,fontWeight:750,color:C.blue}}>{'Open '+name+' profile'} <span aria-hidden="true">↗</span></span>
+ </a>)}</div></aside>
  </section>
  <section id="services" data-reveal style={{scrollMarginTop:68,background:C.tint,borderBlock:'1px solid '+C.line,paddingBlock:60}}>
  <div style={wrap}><p style={mono}>02 / Available for</p><h2 style={heading}>How I can help</h2>
