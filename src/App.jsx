@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {samples,types,filterSamples} from './samples.js';
 import {projectLinks} from './project-links.js';
 import {projectNotes,evidenceSlides} from './project-context.js';
+import {brandGlyphs} from './brand-glyphs.js';
 const C={ink:'#101829',muted:'#48556a',line:'#dce4f0',blue:'#1544b2',tint:'#eef3ff'};
 const wrap={width:'min(1120px, 100% - 40px)',margin:'auto'};
 const mono={fontFamily:'ui-monospace,monospace',fontSize:12,letterSpacing:'.1em',fontWeight:700,textTransform:'uppercase',color:C.blue};
@@ -62,11 +63,18 @@ function NetworkLabel({id}){
  const network=projectLinks[id]?.network;
  return network?<span style={{background:C.tint,color:C.blue,borderRadius:5,fontSize:11,fontWeight:700,padding:'2px 6px',whiteSpace:'nowrap'}}>{network}</span>:null;
 }
+function SocialGlyph({label,monoColor=false}){
+ const glyph=brandGlyphs[label];
+ return <svg data-platform={glyph?.slug??'website'} aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" style={{display:'block',flexShrink:0}}>
+ {glyph?<path fill={monoColor?'currentColor':glyph.fill} d={glyph.path}/>:<g fill="none" stroke="currentColor" strokeWidth="1.65"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.7 7.5h14.6M4.7 16.5h14.6"/></g>}
+ </svg>;
+}
+const linkTile={display:'inline-flex',alignItems:'center',justifyContent:'center',minWidth:44,minHeight:44,boxSizing:'border-box',padding:7,border:'1px solid '+C.line,borderRadius:9,color:C.blue,background:'#f5f8fd',textDecoration:'none'};
 function WorkLinks({id,name}){
  const links=projectLinks[id]?.links;
  if(!links?.length)return null;
  return <div role="group" aria-label={name+' project links'} style={{display:'flex',gap:'2px 5px',alignItems:'center',flexWrap:'wrap',marginTop:4}}>
- {links.map(([label,href])=><a key={label} aria-label={name+' on '+label} href={href} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:4,minHeight:30,padding:'3px 7px',border:'1px solid '+C.line,borderRadius:6,color:C.blue,textDecoration:'none',fontSize:12,fontWeight:650}}>{label} <span aria-hidden="true">↗</span></a>)}
+ {links.map(([label,href])=><a key={label} aria-label={name+(label==='Website'?' website':' on '+label)} title={label} href={href} target="_blank" rel="noopener noreferrer" style={linkTile}><SocialGlyph label={label}/></a>)}
  </div>;
 }
 export default function App(){
@@ -111,7 +119,7 @@ export default function App(){
  <aside data-reveal aria-labelledby="profiles" style={{borderTop:'1px solid '+C.line,marginTop:30,paddingTop:16}}>
  <h3 id="profiles">Public profiles</h3>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,225px),1fr))',gap:11,maxWidth:720}}>
- {profiles.map(({name,asset,href,handle,width,height})=><a href={href} key={name} style={{...box,padding:8,color:C.blue,fontWeight:700,display:'block',textDecoration:'none'}}><img src={'./assets/profile-'+asset+'.webp'} width={width} height={height} loading="lazy" alt={name+' profile excerpt for '+handle} style={{width:'100%',height:'auto',display:'block',borderRadius:6}}/><span style={{display:'block',padding:8}}>{name} · {handle} ↗</span></a>)}</div></aside>
+ {profiles.map(({name,asset,href,handle,width,height})=><a href={href} key={name} style={{...box,padding:8,color:C.blue,fontWeight:700,display:'block',textDecoration:'none'}}><img src={'./assets/profile-'+asset+'.webp'} width={width} height={height} loading="lazy" alt={name+' profile excerpt for '+handle} style={{width:'100%',height:'auto',display:'block',borderRadius:6}}/><span style={{display:'flex',alignItems:'center',gap:9,padding:8}}><SocialGlyph label={name}/><span>{name} · {handle}</span><span aria-hidden="true">↗</span></span></a>)}</div></aside>
  </section>
  <section id="services" data-reveal style={{scrollMarginTop:68,background:C.tint,borderBlock:'1px solid '+C.line,paddingBlock:60}}>
  <div style={wrap}><p style={mono}>02 / Available for</p><h2 style={heading}>How I can help</h2>
@@ -120,7 +128,7 @@ export default function App(){
  </section>
  <section id="contact" data-reveal style={{...wrap,scrollMarginTop:68,paddingBlock:65}}>
  <p style={mono}>03 / Contact</p><h2 style={heading}>Let’s talk</h2><p style={{...para,maxWidth:390}}>Tell me what you’re building, where your community hangs out, and what you need help with.</p>
- <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{profiles.map((p,i)=><a key={p.name} href={p.href} style={i===0?action:btn}>{i===0?'Message on Telegram':'Find me on X'} ↗</a>)}</div>
+ <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{profiles.map((p,i)=><a key={p.name} href={p.href} style={i===0?action:btn}><SocialGlyph label={p.name} monoColor={i===0}/>{i===0?'Message on Telegram':'Find me on X'}</a>)}</div>
  </section></main>
  <footer style={{...wrap,borderTop:'1px solid '+C.line,display:'flex',justifyContent:'space-between',gap:10,paddingBlock:22}}><span style={mono}>Tennessee / Portfolio</span><a href="#top" style={{color:C.blue,fontSize:14}}>Back to top ↑</a></footer>
  <dialog ref={dialog} aria-labelledby="evidence-title" onClose={()=>{setSelected(null);setSlideIndex(0);setZoomed(false);previous.current?.focus()}} style={{...box,width:'min(820px, calc(100% - 24px))',maxHeight:'calc(100dvh - 24px)',padding:'clamp(8px, 2.5vw, 20px)',overflow:'hidden',color:C.ink}}>
