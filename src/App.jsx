@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
-import {samples,types,filterSamples} from './samples.js';
+import {samples} from './samples.js';
 import {projectLinks} from './project-links.js';
 import {projectNotes,evidenceSlides} from './project-context.js';
 import {brandGlyphs} from './brand-glyphs.js';
@@ -55,7 +55,7 @@ function PortfolioHero(){
  <figcaption style={{padding:'12px 15px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><strong style={{fontSize:15,letterSpacing:'-.03em'}}>Tennessee</strong><span style={{...mono,fontSize:10}}>Telegram community work</span></figcaption>
  </figure></div>
  <div aria-label="Portfolio at a glance" style={{display:'flex',justifyContent:'space-between',gap:'8px 20px',flexWrap:'wrap',borderTop:'1px solid '+C.line,marginTop:'clamp(29px,5vw,56px)',paddingTop:13}}>
- <span style={{...mono,fontSize:11}}>{samples.length} work samples</span>
+ <span style={{...mono,fontSize:11}}>Selected projects</span>
  <span style={{...mono,fontSize:11,color:C.muted}}>Moderation · Community operations · Launch support</span>
  </div></section>;
 }
@@ -78,9 +78,8 @@ function WorkLinks({id,name}){
  </div>;
 }
 export default function App(){
- const [filter,setFilter]=useState('all'), [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false), [slideIndex,setSlideIndex]=useState(0);
+ const [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false), [slideIndex,setSlideIndex]=useState(0);
  const dialog=useRef(null), previous=useRef(null), evidenceScroll=useRef(null);
- const visible=filterSamples(filter);
  const slides=selected?evidenceSlides(selected.id,selected.name):[];
  const slide=slides[slideIndex]??slides[0];
  function moveSlide(index){setSlideIndex(index);setZoomed(false);evidenceScroll.current?.scrollTo(0,0);}
@@ -99,15 +98,11 @@ export default function App(){
  <div><p style={mono}>01 / Community work</p><h2 style={heading}>Proof of work</h2></div>
  <p style={{...para,maxWidth:360,margin:0}}>Open a sample to see the full group screenshot and the role shown in Telegram. Member counts are historical snapshots, not growth claims.</p>
  </div>
- <div role="group" aria-label="Filter by role" style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:18}}>
- {Object.entries(types).map(([id,name])=><button key={id} type="button" onClick={()=>setFilter(id)} aria-pressed={id===filter} style={id===filter?action:btn}>{name}</button>)}
- <span role="status" style={{...mono,marginLeft:'auto'}}>{visible.length} {visible.length===1?'sample':'samples'}</span>
- </div>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:11}}>
- {visible.map(({id,name,role,kind,members,color})=><article key={id} style={{...box,padding:16,display:'flex',flexDirection:'column',minHeight:169}}>
+ {samples.map(({id,name,role,members,color})=><article key={id} style={{...box,padding:16,display:'flex',flexDirection:'column',minHeight:169}}>
  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
  <span aria-hidden="true" style={{width:9,height:9,borderRadius:50,background:color,border:'1px solid #4e5a69'}}/>
- <span style={{display:'flex',alignItems:'center',gap:6}}><span style={{...mono,fontSize:10}}>{types[kind]}</span><NetworkLabel id={id}/></span></div>
+ <NetworkLabel id={id}/></div>
  <h3 style={{fontSize:18,letterSpacing:'-.03em',margin:'13px 0 3px'}}>{name}</h3>
  <p style={{...para,fontSize:13,margin:'0 0 10px'}}>{role} · {new Intl.NumberFormat('en').format(members)} members</p>
  {projectNotes[id]&&<p style={{...para,fontSize:13,margin:'0 0 9px'}}>{projectNotes[id]}</p>}

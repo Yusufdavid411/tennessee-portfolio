@@ -144,5 +144,4 @@ export const samples = [
     "color": "P"
   }
 ];
-export const types = {all:'All work', admin:'Admin', moderation:'Moderation', campaigns:'Campaigns', custom:'Custom roles'};
-export const filterSamples = (key)=>key==='all'?samples:samples.filter(sample=>sample.kind===key);
+export const types = {admin:'Admin', moderation:'Moderation', campaigns:'Campaigns', custom:'Custom roles'};
