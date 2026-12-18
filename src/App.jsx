@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {samples,types,filterSamples} from './samples.js';
+import {projectLinks} from './project-links.js';
 const C={ink:'#101829',muted:'#48556a',line:'#dce4f0',blue:'#1544b2',tint:'#eef3ff'};
 const wrap={width:'min(1120px, 100% - 40px)',margin:'auto'};
 const mono={fontFamily:'ui-monospace,monospace',fontSize:12,letterSpacing:'.1em',fontWeight:700,textTransform:'uppercase',color:C.blue};
@@ -21,12 +22,11 @@ const getServerNav=()=>false;
 const menuText={color:C.ink,textDecoration:'none',fontSize:14,fontWeight:650,padding:'10px 12px',borderRadius:7,display:'inline-flex',alignItems:'center',minHeight:44,boxSizing:'border-box'};
 function PortfolioHeader(){
  const compact=useSyncExternalStore(subscribeNav,getMobileNav,getServerNav);
- const [skipFocused,setSkipFocused]=useState(false);
  const mobileMenu=useRef(null);
  const mobileTrigger=useRef(null);
  const closeMenu=()=>{if(mobileMenu.current)mobileMenu.current.open=false;};
  return <header style={{position:'sticky',top:0,zIndex:2,background:'#fff',borderBottom:'1px solid '+C.line}}>
- <a href="#main" onFocus={()=>setSkipFocused(true)} onBlur={()=>setSkipFocused(false)} style={{...action,position:'absolute',zIndex:1,top:9,left:14,transform:skipFocused?'none':'translateY(-150%)'}}>Skip to content</a>
+
  <nav aria-label="Main navigation" style={{...wrap,display:compact?'flex':'grid',gridTemplateColumns:'1fr auto 1fr',justifyContent:'space-between',alignItems:'center',gap:compact?8:10,minHeight:68}}>
  <a href="#top" aria-label="Tennessee home" style={{color:C.ink,textDecoration:'none',fontSize:'clamp(18px, 3.5vw, 24px)',fontWeight:800,letterSpacing:'-.065em',width:'fit-content'}}>Tennessee</a>
  {compact?<details id="mobile-navigation" ref={mobileMenu} style={{position:'relative'}} onKeyDown={e=>{if(e.key==='Escape'){closeMenu();mobileTrigger.current?.focus();}}}>
@@ -57,6 +57,17 @@ function PortfolioHero(){
  <span style={{...mono,fontSize:11,color:C.muted}}>Moderation · Community operations · Launch support</span>
  </div></section>;
 }
+function NetworkLabel({id}){
+ const network=projectLinks[id]?.network;
+ return network?<span style={{background:C.tint,color:C.blue,borderRadius:5,fontSize:11,fontWeight:700,padding:'2px 6px',whiteSpace:'nowrap'}}>{network}</span>:null;
+}
+function WorkLinks({id,name}){
+ const links=projectLinks[id]?.links;
+ if(!links?.length)return null;
+ return <div role="group" aria-label={name+' project links'} style={{display:'flex',gap:'2px 5px',alignItems:'center',flexWrap:'wrap',marginTop:4}}>
+ {links.map(([label,href])=><a key={label} aria-label={name+' on '+label} href={href} target="_blank" rel="noopener noreferrer" style={{display:'inline-flex',alignItems:'center',gap:4,minHeight:30,padding:'3px 7px',border:'1px solid '+C.line,borderRadius:6,color:C.blue,textDecoration:'none',fontSize:12,fontWeight:650}}>{label} <span aria-hidden="true">↗</span></a>)}
+ </div>;
+}
 export default function App(){
  const [filter,setFilter]=useState('all'), [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false);
  const dialog=useRef(null), previous=useRef(null), evidenceScroll=useRef(null);
@@ -84,13 +95,14 @@ export default function App(){
  {visible.map(({id,name,role,kind,members,color})=><article key={id} style={{...box,padding:16,display:'flex',flexDirection:'column',minHeight:169}}>
  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
  <span aria-hidden="true" style={{width:9,height:9,borderRadius:50,background:color,border:'1px solid #4e5a69'}}/>
- <span style={{...mono,fontSize:10}}>{types[kind]}</span></div>
+ <span style={{display:'flex',alignItems:'center',gap:6}}><span style={{...mono,fontSize:10}}>{types[kind]}</span><NetworkLabel id={id}/></span></div>
  <h3 style={{fontSize:18,letterSpacing:'-.03em',margin:'13px 0 3px'}}>{name}</h3>
  <p style={{...para,fontSize:13,margin:'0 0 10px'}}>{role} · {new Intl.NumberFormat('en').format(members)} members</p>
  <a href={'./assets/evidence-full/'+id+'.webp'} aria-label={'View evidence for '+name} style={{color:C.blue,marginTop:'auto',fontSize:14,fontWeight:700,width:'fit-content',paddingBlock:5}} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();previous.current=e.currentTarget;setSelected({id,name,role,members});}}>View evidence ↗</a>
+ <WorkLinks id={id} name={name}/>
  </article>)}
  </div>
- <p style={{...para,fontSize:13}}>Each sample shows the full Telegram screen as captured. The role labels don’t imply current access or project endorsement.</p>
+ <p style={{...para,fontSize:13}}>Each sample shows the full Telegram screen as captured. The role labels don’t imply current access or project endorsement. Project links are transcribed from the screenshots.</p>
  <aside data-reveal aria-labelledby="profiles" style={{borderTop:'1px solid '+C.line,marginTop:30,paddingTop:16}}>
  <h3 id="profiles">Public profiles</h3>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,225px),1fr))',gap:11,maxWidth:720}}>
@@ -110,12 +122,13 @@ export default function App(){
  {selected&&<div style={{display:'flex',flexDirection:'column',gap:8,maxHeight:'calc(100dvh - 70px)'}}>
  <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',gap:10}}>
  <div><h2 id="evidence-title" style={{fontSize:'clamp(18px, 4vw, 24px)',lineHeight:1.15,margin:'2px 0 5px'}}>{selected.name}</h2>
- <p style={{...para,fontSize:13,margin:0}}>{selected.role} · {new Intl.NumberFormat('en').format(selected.members)} members</p></div>
+ <p style={{...para,fontSize:13,margin:0}}>{selected.role} · {new Intl.NumberFormat('en').format(selected.members)} members <NetworkLabel id={selected.id}/></p></div>
  <form method="dialog" style={{margin:0,flexShrink:0}}><button style={btn} aria-label="Close evidence">Close ×</button></form></div>
  <div aria-label="Evidence image options" role="group" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
  <button type="button" style={btn} aria-controls="evidence-scroll" aria-pressed={zoomed} onClick={()=>{setZoomed(x=>!x);evidenceScroll.current?.scrollTo(0,0);}}>{zoomed?'Fit screenshot':'Zoom in'}</button>
  <a href={'./assets/evidence-full/'+selected.id+'.webp'} target="_blank" rel="noopener noreferrer" style={btn}>Open full size ↗</a>
  </div>
+ <WorkLinks id={selected.id} name={selected.name}/>
  <div ref={evidenceScroll} id="evidence-scroll" role="region" aria-label="Full Telegram evidence screenshot" tabIndex={zoomed?0:undefined} style={{flex:'1 1 auto',minHeight:0,overflow:'auto',background:'#eef3ff',borderRadius:7,overscrollBehavior:'contain'}}>
  <img src={'./assets/evidence-full/'+selected.id+'.webp'} alt={'Full Telegram group screenshot for '+selected.name+', showing the visible membership list and Tennessee’s role'} style={zoomed?{width:'max(100%, 700px)',height:'auto',maxWidth:'none',display:'block'}:{width:'100%',height:'auto',maxHeight:'min(69dvh, 780px)',objectFit:'contain',display:'block'}}/>
  </div></div>}
