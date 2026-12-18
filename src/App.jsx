@@ -3,6 +3,7 @@ import {samples} from './samples.js';
 import {projectLinks} from './project-links.js';
 import {projectNotes,evidenceSlides} from './project-context.js';
 import {brandGlyphs} from './brand-glyphs.js';
+import {groupAvatar} from './project-avatars.js';
 const C={ink:'#101829',muted:'#48556a',line:'#dce4f0',blue:'#1544b2',tint:'#eef3ff'};
 const wrap={width:'min(1120px, 100% - 40px)',margin:'auto'};
 const mono={fontFamily:'ui-monospace,monospace',fontSize:12,letterSpacing:'.1em',fontWeight:700,textTransform:'uppercase',color:C.blue};
@@ -77,6 +78,15 @@ function WorkLinks({id,name}){
  {links.map(([label,href])=><a key={label} aria-label={name+(label==='Website'?' website':' on '+label)} title={label} href={href} target="_blank" rel="noopener noreferrer" style={linkTile}><SocialGlyph label={label}/></a>)}
  </div>;
 }
+function GroupPreview({id,name,onExpand}){
+ const preview=groupAvatar(id);
+ const avatarStyle={width:60,height:60,display:'grid',placeItems:'center',flexShrink:0,borderRadius:11,background:C.tint,objectFit:'cover',boxSizing:'border-box'};
+ return <a href={'./assets/evidence-full/'+id+'.webp'} aria-label={'Expand evidence for '+name} onClick={onExpand} style={{display:'flex',alignItems:'center',gap:11,minWidth:0,color:C.ink,textDecoration:'none',borderRadius:10,background:'#f6f8fc',padding:9}}>
+ {preview?<img src={preview} data-group-avatar={id} alt="" width="60" height="60" loading="lazy" decoding="async" style={avatarStyle}/>:<span aria-hidden="true" style={{...avatarStyle,color:C.blue,fontWeight:800,fontSize:22}}>1%</span>}
+ <div style={{minWidth:0}}><h3 style={{lineHeight:1.2,fontSize:17,letterSpacing:'-.03em',overflowWrap:'anywhere',margin:'0 0 3px'}}>{name}</h3>
+ <span style={{fontSize:12,fontWeight:700,color:C.blue}}>{id==='mystery'?'Expand evidence · 2 images':'Expand evidence ↗'}</span></div>
+ </a>;
+}
 export default function App(){
  const [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false), [slideIndex,setSlideIndex]=useState(0);
  const dialog=useRef(null), previous=useRef(null), evidenceScroll=useRef(null);
@@ -96,18 +106,14 @@ export default function App(){
  <section id="work" style={{...wrap,scrollMarginTop:68,paddingBlock:'65px 75px',borderTop:'1px solid '+C.line}}>
  <div data-reveal style={{display:'flex',alignItems:'end',justifyContent:'space-between',gap:22,flexWrap:'wrap',marginBottom:23}}>
  <div><p style={mono}>01 / Community work</p><h2 style={heading}>Proof of work</h2></div>
- <p style={{...para,maxWidth:360,margin:0}}>Open a sample to see the full group screenshot and the role shown in Telegram. Member counts are historical snapshots, not growth claims.</p>
+ <p style={{...para,maxWidth:360,margin:0}}>Tap a project preview to expand the full Telegram screenshot and see the role. Member counts are historical snapshots, not growth claims.</p>
  </div>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:11}}>
- {samples.map(({id,name,role,members,color})=><article key={id} style={{...box,padding:16,display:'flex',flexDirection:'column',minHeight:169}}>
- <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
- <span aria-hidden="true" style={{width:9,height:9,borderRadius:50,background:color,border:'1px solid #4e5a69'}}/>
- <NetworkLabel id={id}/></div>
- <h3 style={{fontSize:18,letterSpacing:'-.03em',margin:'13px 0 3px'}}>{name}</h3>
- <p style={{...para,fontSize:13,margin:'0 0 10px'}}>{role} · {new Intl.NumberFormat('en').format(members)} members</p>
- {projectNotes[id]&&<p style={{...para,fontSize:13,margin:'0 0 9px'}}>{projectNotes[id]}</p>}
- <a href={'./assets/evidence-full/'+id+'.webp'} aria-label={'View evidence for '+name} style={{color:C.blue,marginTop:'auto',fontSize:14,fontWeight:700,width:'fit-content',paddingBlock:5}} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();previous.current=e.currentTarget;setSlideIndex(0);setSelected({id,name,role,members});}}>View evidence {id==='mystery'?'· 2 images':'↗'}</a>
- <WorkLinks id={id} name={name}/>
+ {samples.map(({id,name,role,members})=><article key={id} style={{...box,padding:13,display:'flex',flexDirection:'column'}}>
+ <GroupPreview id={id} name={name} onExpand={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();previous.current=e.currentTarget;setSlideIndex(0);setSelected({id,name,role,members});}}/>
+ <p style={{...para,fontSize:13,margin:'10px 0 5px'}}>{role} · {new Intl.NumberFormat('en').format(members)} members <NetworkLabel id={id}/></p>
+ {projectNotes[id]&&<p style={{...para,fontSize:13,margin:'0 0 5px'}}>{projectNotes[id]}</p>}
+ <div style={{marginTop:'auto'}}><WorkLinks id={id} name={name}/></div>
  </article>)}
  </div>
  <p style={{...para,fontSize:13}}>Each sample shows the full Telegram screen as captured. The role labels don’t imply current access or project endorsement. Project links are transcribed from the screenshots.</p>

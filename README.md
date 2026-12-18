@@ -19,3 +19,5 @@ Import `Yusufdavid411/tennessee-portfolio` into Vercel, with `main` as the produ
 The gallery approach was informed by the supplied [Johnn Onchain portfolio](https://john-onchain-community-portfolio.lovable.app/). This React implementation has its own layout and styling.
 
 Social platform marks come from [Simple Icons](https://github.com/simple-icons/simple-icons) 16.41.0. They identify linked destinations. Regular websites use a globe.
+
+Gallery previews in `public/assets/project-avatars` are cropped only from the supplied Telegram group header. Use a neutral text fallback where the group avatar is not visible; do not substitute a member’s avatar. The complete screenshot remains available through the preview link.
