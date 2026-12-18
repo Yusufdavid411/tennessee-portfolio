@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {samples,types,filterSamples} from './samples.js';
 const C={ink:'#101829',muted:'#48556a',line:'#dce4f0',blue:'#1544b2',tint:'#eef3ff'};
 const wrap={width:'min(1120px, 100% - 40px)',margin:'auto'};
@@ -10,6 +10,53 @@ const para={color:C.muted,fontSize:16,lineHeight:1.65};
 const box={border:'1px solid '+C.line,borderRadius:12};
 const profiles=[{name:'Telegram',href:'https://t.me/genius_iOO',asset:'telegram',handle:'@genius_iOO',width:600,height:234},{name:'X',href:'https://x.com/Genius__100',asset:'x',handle:'@Genius__100',width:655,height:215}];
 const services=[['Moderation','Keep Telegram discussions on topic, address spam, and flag problems to the core team.'],['Community operations','Welcome new members, answer recurring questions, and keep updates easy to find.'],['Launch support','Help coordinate announcements and engagement, and field incoming questions on launch day.']];
+const mobileNavQuery='(max-width: 660px)';
+function subscribeNav(listener){
+ const query=window.matchMedia(mobileNavQuery);
+ query.addEventListener('change',listener);
+ return ()=>query.removeEventListener('change',listener);
+}
+const getMobileNav=()=>window.matchMedia(mobileNavQuery).matches;
+const getServerNav=()=>false;
+const menuText={color:C.ink,textDecoration:'none',fontSize:14,fontWeight:650,padding:'10px 12px',borderRadius:7,display:'inline-flex',alignItems:'center',minHeight:44,boxSizing:'border-box'};
+function PortfolioHeader(){
+ const compact=useSyncExternalStore(subscribeNav,getMobileNav,getServerNav);
+ const [skipFocused,setSkipFocused]=useState(false);
+ const mobileMenu=useRef(null);
+ const mobileTrigger=useRef(null);
+ const closeMenu=()=>{if(mobileMenu.current)mobileMenu.current.open=false;};
+ return <header style={{position:'sticky',top:0,zIndex:2,background:'#fff',borderBottom:'1px solid '+C.line}}>
+ <a href="#main" onFocus={()=>setSkipFocused(true)} onBlur={()=>setSkipFocused(false)} style={{...action,position:'absolute',zIndex:1,top:9,left:14,transform:skipFocused?'none':'translateY(-150%)'}}>Skip to content</a>
+ <nav aria-label="Main navigation" style={{...wrap,display:compact?'flex':'grid',gridTemplateColumns:'1fr auto 1fr',justifyContent:'space-between',alignItems:'center',gap:compact?8:10,minHeight:68}}>
+ <a href="#top" aria-label="Tennessee home" style={{color:C.ink,textDecoration:'none',fontSize:'clamp(18px, 3.5vw, 24px)',fontWeight:800,letterSpacing:'-.065em',width:'fit-content'}}>Tennessee</a>
+ {compact?<details id="mobile-navigation" ref={mobileMenu} style={{position:'relative'}} onKeyDown={e=>{if(e.key==='Escape'){closeMenu();mobileTrigger.current?.focus();}}}>
+ <summary ref={mobileTrigger} style={{...btn,listStyle:'none',minHeight:36,boxSizing:'border-box',width:'max-content'}}>Menu <span aria-hidden="true">▾</span></summary>
+ <div style={{...box,background:'#fff',position:'absolute',zIndex:1,right:0,top:46,minWidth:166,padding:6,boxShadow:'0 10px 24px #10182919',display:'grid',gap:3}}>
+ <a href="#work" onClick={closeMenu} style={menuText}>Work</a><a href="#services" onClick={closeMenu} style={menuText}>Services</a><a href="#contact" onClick={closeMenu} style={{...menuText,color:C.blue}}>Contact ↗</a>
+ </div></details>:<>
+ <div style={{display:'flex',alignItems:'center',gap:4}}><a href="#work" style={menuText}>Work</a><a href="#services" style={menuText}>Services</a></div>
+ <a href="#contact" style={{...btn,minHeight:40,justifySelf:'end',boxSizing:'border-box'}}>Contact <span aria-hidden="true">↗</span></a>
+ </>}
+ </nav></header>;
+}
+function PortfolioHero(){
+ return <section id="top" aria-labelledby="hero-title" style={{...wrap,scrollMarginTop:72,paddingBlock:'clamp(44px, 8vw, 96px) clamp(33px, 6vw, 68px)'}}>
+ <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'clamp(24px, 5vw, 62px)'}}>
+ <div style={{flex:'1.55 1 300px',maxWidth:630,minWidth:0}}>
+ <p style={{...mono,margin:'0 0 16px'}}>Tennessee / Web3 community manager</p>
+ <h1 id="hero-title" style={{...heading,fontSize:'clamp(2.9rem, 7.5vw, 6.25rem)',fontWeight:760,letterSpacing:'-.075em',lineHeight:'.97',margin:'0 0 16px'}}>I keep Web3 communities <span style={{color:C.blue}}>running.</span></h1>
+ <p style={{...para,maxWidth:475,margin:'0 0 24px',fontSize:'clamp(16px, 2vw, 19px)'}}>I’m Tennessee. I moderate Telegram groups, support members day to day, and help crypto teams stay organized through launch week.</p>
+ <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><a style={action} href="#work">View selected work <span aria-hidden="true">↓</span></a><a style={btn} href="#contact">Work with me <span aria-hidden="true">↗</span></a></div>
+ </div>
+ <figure style={{flex:'1 1 240px',width:'100%',maxWidth:370,margin:0,background:'#f1f4f9',border:'1px solid '+C.line,borderRadius:12,overflow:'hidden'}}>
+ <img src="./assets/tennessee.webp" width="640" height="640" alt="Tennessee’s illustrated black-and-white profile avatar" style={{display:'block',width:'100%',height:'auto',aspectRatio:'1 / 1',objectFit:'cover'}} fetchPriority="high"/>
+ <figcaption style={{padding:'12px 15px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><strong style={{fontSize:15,letterSpacing:'-.03em'}}>Tennessee</strong><span style={{...mono,fontSize:10}}>Telegram community work</span></figcaption>
+ </figure></div>
+ <div aria-label="Portfolio at a glance" style={{display:'flex',justifyContent:'space-between',gap:'8px 20px',flexWrap:'wrap',borderTop:'1px solid '+C.line,marginTop:'clamp(29px,5vw,56px)',paddingTop:13}}>
+ <span style={{...mono,fontSize:11}}>{samples.length} work samples</span>
+ <span style={{...mono,fontSize:11,color:C.muted}}>Moderation · Community operations · Launch support</span>
+ </div></section>;
+}
 export default function App(){
  const [filter,setFilter]=useState('all'), [selected,setSelected]=useState(null), [zoomed,setZoomed]=useState(false);
  const dialog=useRef(null), previous=useRef(null), evidenceScroll=useRef(null);
@@ -21,23 +68,10 @@ export default function App(){
   return ()=>observer.disconnect();
  },[]);
  useEffect(()=>{if(selected&&!dialog.current.open){dialog.current.showModal();evidenceScroll.current?.scrollTo(0,0);}},[selected]);
- return <><a href="#main" style={{...mono,position:'absolute',top:0,left:8,fontSize:9}}>Skip to content</a><header style={{borderBottom:'1px solid '+C.line}}>
- <nav aria-label="Main navigation" style={{...wrap,display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,minHeight:72,flexWrap:'wrap',paddingBlock:12}}>
- <a href="#top" style={{...mono,color:C.ink,textDecoration:'none',fontWeight:850}}><span style={{color:C.blue,fontSize:18,marginRight:9}}>TN.</span>Tennessee</a>
- <div style={{display:'flex',gap:17,flexWrap:'wrap',fontSize:14,fontWeight:650}}><a href="#work" style={{color:C.ink}}>Work</a><a href="#services" style={{color:C.ink}}>Services</a><a href="#contact" style={{color:C.blue}}>Contact ↗</a></div>
- </nav></header>
- <main id="main">
- <section id="top" style={{...wrap,display:'flex',flexWrap:'wrap',alignItems:'center',gap:'clamp(25px,6vw,76px)',paddingBlock:'clamp(52px,10vw,115px)'}}>
- <div style={{flex:'2 1 290px',minWidth:0}}><p style={mono}>Web3 community manager</p>
- <h1 style={{...heading,fontSize:'clamp(3.2rem,10.8vw,8rem)',marginBottom:20}}>Tennessee<span style={{color:C.blue}}>.</span></h1>
- <p style={{fontSize:'clamp(1.25rem,3vw,1.85rem)',fontWeight:650,letterSpacing:'-.04em',margin:'0 0 8px'}}>I help run crypto communities.</p>
- <p style={{...para,maxWidth:420,margin:'0 0 22px'}}>Telegram moderation, day-to-day member support, and another pair of hands during a launch.</p>
- <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a style={action} href="#work">Explore the work ↓</a><a style={btn} href="https://t.me/genius_iOO">Message me ↗</a></div></div>
- <figure style={{flex:'1 1 220px',width:'100%',maxWidth:380,margin:0,...box,padding:10,background:C.tint}}>
- <img src="./assets/tennessee.webp" width="640" height="640" alt="Tennessee’s illustrated black-and-white avatar" style={{display:'block',width:'100%',height:'auto',borderRadius:6}} fetchPriority="high"/>
- <figcaption style={{...mono,display:'flex',justifyContent:'space-between',padding:'11px 2px 2px'}}><span>Profile 01</span><span>Badge / Telegram</span></figcaption>
- </figure></section>
- <section id="work" style={{...wrap,paddingBlock:'65px 75px',borderTop:'1px solid '+C.line}}>
+ return <><PortfolioHeader/>
+ <main id="main" tabIndex={-1}>
+ <PortfolioHero/>
+ <section id="work" style={{...wrap,scrollMarginTop:68,paddingBlock:'65px 75px',borderTop:'1px solid '+C.line}}>
  <div data-reveal style={{display:'flex',alignItems:'end',justifyContent:'space-between',gap:22,flexWrap:'wrap',marginBottom:23}}>
  <div><p style={mono}>01 / Community work</p><h2 style={heading}>Proof of work</h2></div>
  <p style={{...para,maxWidth:360,margin:0}}>Open a sample to see the full group screenshot and the role shown in Telegram. Member counts are historical snapshots, not growth claims.</p>
@@ -62,12 +96,12 @@ export default function App(){
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,225px),1fr))',gap:11,maxWidth:720}}>
  {profiles.map(({name,asset,href,handle,width,height})=><a href={href} key={name} style={{...box,padding:8,color:C.blue,fontWeight:700,display:'block',textDecoration:'none'}}><img src={'./assets/profile-'+asset+'.webp'} width={width} height={height} loading="lazy" alt={name+' profile excerpt for '+handle} style={{width:'100%',height:'auto',display:'block',borderRadius:6}}/><span style={{display:'block',padding:8}}>{name} · {handle} ↗</span></a>)}</div></aside>
  </section>
- <section id="services" data-reveal style={{background:C.tint,borderBlock:'1px solid '+C.line,paddingBlock:60}}>
+ <section id="services" data-reveal style={{scrollMarginTop:68,background:C.tint,borderBlock:'1px solid '+C.line,paddingBlock:60}}>
  <div style={wrap}><p style={mono}>02 / Available for</p><h2 style={heading}>How I can help</h2>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,230px),1fr))',gap:18,marginTop:25}}>
  {services.map(([title,info],i)=><article key={title} style={{borderTop:'2px solid #a8b9dc',paddingTop:14}}><span style={mono}>0{i+1}</span><h3 style={{letterSpacing:'-.035em',margin:'7px 0'}}>{title}</h3><p style={para}>{info}</p></article>)}</div></div>
  </section>
- <section id="contact" data-reveal style={{...wrap,paddingBlock:65}}>
+ <section id="contact" data-reveal style={{...wrap,scrollMarginTop:68,paddingBlock:65}}>
  <p style={mono}>03 / Contact</p><h2 style={heading}>Let’s talk</h2><p style={{...para,maxWidth:390}}>Tell me what you’re building, where your community hangs out, and what you need help with.</p>
  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{profiles.map((p,i)=><a key={p.name} href={p.href} style={i===0?action:btn}>{i===0?'Message on Telegram':'Find me on X'} ↗</a>)}</div>
  </section></main>
