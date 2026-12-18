@@ -47,7 +47,7 @@ function PortfolioHero(){
  <div style={{flex:'1.55 1 300px',maxWidth:630,minWidth:0}}>
  <p style={{...mono,margin:'0 0 16px'}}>Tennessee / Web3 community manager</p>
  <h1 id="hero-title" style={{...heading,fontSize:'clamp(2.9rem, 7.5vw, 6.25rem)',fontWeight:760,letterSpacing:'-.075em',lineHeight:'.97',margin:'0 0 16px'}}>I keep Web3 communities <span style={{color:C.blue}}>running.</span></h1>
- <p style={{...para,maxWidth:475,margin:'0 0 24px',fontSize:'clamp(16px, 2vw, 19px)'}}>I’m Tennessee. I moderate Telegram groups, support members day to day, and help crypto teams stay organized through launch week.</p>
+ <p style={{...para,maxWidth:475,margin:'0 0 24px',fontSize:'clamp(16px, 2vw, 19px)'}}>I’m Tennessee. I’ve been active in Web3 since 2024. I moderate Telegram groups, support members day to day, and help crypto teams stay organized through launch week.</p>
  <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><a style={action} href="#work">View selected work <span aria-hidden="true">↓</span></a><a style={btn} href="#contact">Work with me <span aria-hidden="true">↗</span></a></div>
  </div>
  <figure style={{flex:'1 1 240px',width:'100%',maxWidth:370,margin:0,background:'#f1f4f9',border:'1px solid '+C.line,borderRadius:12,overflow:'hidden'}}>
